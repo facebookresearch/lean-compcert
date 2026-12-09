@@ -1,0 +1,11 @@
+struct B1 { int a:3; int b; } b1 = {1, 2};
+struct B2 { int a:3; int :0; int b:3; } b2 = {1, 2};
+struct B3 { char a:3; char :2; char b:2; } b3 = {1, 1};
+struct B4 { int a:3; int :10; int b:3; } b4 = {1, 1};
+union U1 { int a:3; int b; } u1 = {2};
+struct B5 { char c; short x:3; char d; int y:20; } b5 = {1,2,3,4};
+struct B6 { int a:3; } b6 = {3};
+struct B7 { char c; int :4; } b7 = {1};
+struct B8 { char a; char b:4; } b8[2] = {{1,2}};
+struct B9 { unsigned a:20; unsigned b:30; } b9 = {0x12345, 5};
+struct B10 { int a:0x1; _Bool b:1; } b10 = {1,1};

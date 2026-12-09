@@ -1,0 +1,23 @@
+# Logical key -> Lean module, for the scripts that need a module or a source file (tools/mirror/README.md).
+# Columns (TAB-separated): key, module, must-contain (optional extended regex that the source file must match).
+# A key may have several rows.  A module ending in `.*` is a prefix pattern (CompCert.Foo.* = every
+# module below it).  The file of module A.B.C is A/B/C.lean under the port root.
+# Lookup: tools/mirror/modules.sh {module|path|pattern} KEY; tools/mirror/modules.sh check (every row).
+# A track that moves a module listed here updates its row in the same commit (or the scripts fail closed).
+pipeline.front	CompCert.driver.Compiler	^def transf_c_program[[:space:]]
+pipeline.rtl	CompCert.driver.Compiler	^def transf_rtl_program[[:space:]]
+audit.build	CompCert.driver.Complements	theorem transf_c_program_preservation[[:space:]]
+audit.build	CompCert.x86.Asmgenproof	theorem transf_program_correct[[:space:]]
+audit.import	CompCert.driver.Compiler	theorem transf_c_program_correct[[:space:]]
+audit.import	CompCert.driver.Complements	theorem transf_c_program_preservation[[:space:]]
+audit.import	CompCert.lean.exec.X86Certificate	theorem compileCorrect[[:space:]]
+audit.import	CompCert.backend.Constpropproof	theorem transf_program_correct[[:space:]]
+audit.import	CompCert.backend.CSEproof	theorem transf_program_correct[[:space:]]
+audit.import	CompCert.backend.Unusedglobproof	theorem transf_program_correct[[:space:]]
+audit.import	CompCert.backend.Deadcodeproof	theorem transf_program_correct[[:space:]]
+audit.import	CompCert.backend.Inliningproof	theorem transf_program_correct[[:space:]]
+audit.import	CompCert.backend.Stackingproof	theorem transf_program_correct[[:space:]]
+audit.import	CompCert.cfrontend.Cexec	theorem do_step_sound[[:space:]]
+audit.import	CompCert.lean.support.EventsDeterminacyWitness	theorem hypotheses_satisfiable[[:space:]]
+audit.no-hook	CompCert.driver.Compiler	theorem cstrategy_semantic_preservation[[:space:]]
+reach.root	CompCert	

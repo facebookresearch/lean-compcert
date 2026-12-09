@@ -1,0 +1,4 @@
+tools/mirror/renames.tsv merge=union
+tools/mirror/declhashes-allow.txt merge=union
+docs/mirror/EXCEPTIONS.md merge=union
+docs/mirror/ADAPTATIONS.md merge=union

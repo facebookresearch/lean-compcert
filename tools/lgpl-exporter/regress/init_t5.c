@@ -1,0 +1,10 @@
+int arr[4];
+char s0[0] = "";
+struct F { int n; int a[0]; } fz = {1};
+struct G { _Bool b:1; unsigned u:3; } g = {5, 9};
+struct H { int a; float f; double d; } h = {1.9, 2, 3};
+long long llp = (unsigned long long)(char*)0 + 5;
+char *cpz = (char*)0 + 5;
+struct K { int a, b; } ka[2] = {[1] = {3}};
+struct K kb = {.b = 4};
+int mat[2][3] = {{1}, {4, 5}};

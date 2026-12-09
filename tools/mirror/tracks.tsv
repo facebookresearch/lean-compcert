@@ -1,0 +1,49 @@
+# ccport tracks for tools/mirror/stale_markers.py (README "Stale markers"): track<TAB>state<TAB>note
+# The merged tracks are read from the merge commits of the checked-out history
+# (`git log --merges`, subjects "merge scm/<prefix>-<track> @ ..."); this table adds what git cannot say:
+# - tracks merged under another branch name (state `merged`, note: the branch);
+# - tracks merged once but running again, or not merged yet (state `running`): markers naming them
+#   are pending, not stale.
+# The coordinator updates the `running` rows when a wave starts or ends (a row overrides git).
+track	state	note
+common3	merged	merged as common2 @ bd6d3da1a (7b6804256)
+integrate2	merged	coordinator batch merge of optproofs, allocstack, backdefs2, selproofs, simpl2
+driver	merged	wave 3 (M1-M2 merged in af3b4f599)
+common4	merged	wave 3, merged in 14dc938c4 (row kept: a row overrides git)
+alloc	merged	wave 3, merged
+selfinish	merged	wave 3, merged (G1 to follow)
+linkfollow	merged	wave 3, merged
+optfinish	running	to resume: CSE/Constprop/Deadcode linkorder
+fix2	merged	wave 3
+fix3	merged	wave 3, merged
+analyses2	merged	wave 3, merged (switch-over done)
+linkpasses	merged	wave 3, merged
+stackmig	merged	wave 3, merged
+g1	merged	Selectionproof linkorder (review3 G1, G5), RTLgen link instance
+wd-unalias	merged	wave D round 0: alias sweep
+wd-tools	merged	wave D: replay, declhashes groups, cold build, native compile
+wd-core	merged	wave D round 0: trusted/definition files off compat, ExtSpec modules
+wd-finj	merged	wave D round 1
+wd-binj	merged	wave D round 1
+wd-rtlopt	merged	wave D round 1
+wd-x86op	merged	wave D round 1
+wd-lower	merged	wave D round 1
+wd-asm	merged	wave D round 1
+wd-front	merged	wave D round 1
+wd-lib	merged	wave D round 1
+wd-exec	merged	wave D round 2: executable stand-ins and kept bodies (PLAN-D C2)
+wd-sweep	merged	wave D round 2: deletes the compat modules
+wd-inlspec	merged	wave D round 2: Inliningspec over Rocq monad
+wd-polish	merged	wave D: enumerate_aux oracle field, SymbRange removal, P10 open lists
+wd-docs	merged	wave D: final documentation (EXCEPTIONS, ADAPTATIONS, READING, README, DESIGN)
+fx-body	merged	final-review fix round: extraction parameters, Rocq bodies, cleanup
+fx-stmt	merged	final-review fix round: Rocq statement shapes (A1, Asmgen, Cexec)
+fx-docs	merged	final-review fix round: documentation
+noequiv	merged	maintainer 2026-12-08: MirrorEquiv and exact-trace modules deleted
+st-intv	merged	stubs wave: lib/Intv ported
+st-axwf	merged	stubs wave: lib/Axioms, lib/Wfsimpl ported
+st-heaps	merged	stubs wave: lib/Heaps ported, Kildall node sets over PHeap
+st-parmov	merged	stubs wave: lib/Parmov ported
+st-clbig	merged	stubs wave: cfrontend/ClightBigstep ported
+st-init	merged	stubs wave: cfrontend/Initializers(+proof) ported, Compiler.transl_init restored
+st-docs	merged	stubs wave: docs fold-in

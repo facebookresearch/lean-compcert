@@ -1,0 +1,101 @@
+--- a/cfrontend/C2C.ml
++++ b/compcert-port/tools/lgpl-exporter/C2C.ml
+@@ -1,5 +1,23 @@
+ (* *********************************************************************)
+ (*                                                                     *)
++(*  MODIFIED FILE (compcertlean, 2026-11-04), as permitted by the GNU  *)
++(*  Lesser General Public License: this is CompCert 3.17's             *)
++(*  cfrontend/C2C.ml, changed for the licence-clean exporter           *)
++(*  csyntax2sexp-lgpl (compcert-port/tools/build-csyntax2sexp-lgpl.sh):*)
++(*  - global initializers are translated by our module CInitData       *)
++(*    instead of CompCert's Initializers (INRIA non-commercial         *)
++(*    licence only);                                                   *)
++(*  - inline assembly and __builtin_ais_annot are rejected: the first  *)
++(*    needs cparser/ExtendedAsm, which uses the register tables        *)
++(*    Machregsaux and Machregsnames, the second backend/AisAnnot; none *)
++(*    of these three is LGPL.                                          *)
++(*  The changes are listed in C2C.patch, next to this file.  The       *)
++(*  original copyright and licence notice follows, unchanged.          *)
++(*                                                                     *)
++(* *********************************************************************)
++
++(* *********************************************************************)
++(*                                                                     *)
+ (*              The Compcert verified compiler                         *)
+ (*                                                                     *)
+ (*          Xavier Leroy, INRIA Paris-Rocquencourt                     *)
+@@ -311,7 +329,7 @@
+ (** ** Handling of inlined memcpy functions *)
+ 
+ let constant_size_t a =
+-  match Initializers.constval_cast !comp_env a Ctyping.size_t with
++  match CInitData.constval_cast !comp_env a Ctyping.size_t with
+   | Errors.OK(Vint n) -> Some(Integers.Int.unsigned n)
+   | Errors.OK(Vlong n) -> Some(Integers.Int64.unsigned n)
+   | _ -> None
+@@ -938,7 +956,7 @@
+         let fun_name = !currentFunction in
+         let loc_string = Printf.sprintf "# file:%s line:%d function:%s\n" file line fun_name in
+         let targs1 = convertTypAnnotArgs env args1 in
+-        AisAnnot.validate_ais_annot env !currentLocation txt args1;
++        unsupported "'__builtin_ais_annot' (not supported by csyntax2sexp-lgpl)";
+           Ebuiltin(
+              AST.EF_annot(P.of_int 2, loc_string ^ txt, List.map typ_of_type targs1),
+             targs1, convertExprList env args1, convertTyp env e.etyp)
+@@ -1037,26 +1055,8 @@
+ (* Extended assembly *)
+ 
+ let convertAsm loc env txt outputs inputs clobber =
+-  let (txt', output', inputs') =
+-    ExtendedAsm.transf_asm loc env txt outputs inputs clobber in
+-  let clobber' =
+-    List.map String.uppercase_ascii clobber in
+-  let ty_res =
+-    match output' with None -> TVoid [] | Some e -> e.etyp in
+-  (* Build the Ebuiltin expression *)
+-  let e =
+-    let tinputs = convertTypAnnotArgs env inputs' in
+-    let toutput = convertTyp env ty_res in
+-    Ebuiltin(AST.EF_inline_asm(txt',
+-                           signature_of_type tinputs toutput  AST.cc_default,
+-                           clobber'),
+-             tinputs,
+-             convertExprList env inputs',
+-             toutput) in
+-  (* Add an assignment to the output, if any *)
+-  match output' with
+-  | None -> e
+-  | Some lhs -> Eassign (convertLvalue env lhs, e, typeof e)
++  unsupported "inline 'asm' statement (not supported by csyntax2sexp-lgpl)";
++  ezero
+ 
+ (** Annotations for line numbers *)
+ 
+@@ -1219,21 +1219,21 @@
+ let rec convertInit env init =
+   match init with
+   | C.Init_single e ->
+-      Initializers.Init_single (convertExpr env e)
++      CInitData.Init_single (convertExpr env e)
+   | C.Init_array il ->
+-      Initializers.Init_array (convertInitList env (List.rev il) Initializers.Init_nil)
++      CInitData.Init_array (convertInitList env (List.rev il) CInitData.Init_nil)
+   | C.Init_struct(_, flds) ->
+-      Initializers.Init_struct (convertInitList env (List.rev_map snd flds) Initializers.Init_nil)
++      CInitData.Init_struct (convertInitList env (List.rev_map snd flds) CInitData.Init_nil)
+   | C.Init_union(_, fld, i) ->
+-      Initializers.Init_union (intern_string fld.fld_name, convertInit env i)
++      CInitData.Init_union (intern_string fld.fld_name, convertInit env i)
+ 
+ and convertInitList env il accu =
+   match il with
+   | [] -> accu
+-  | i :: il' -> convertInitList env il' (Initializers.Init_cons(convertInit env i, accu))
++  | i :: il' -> convertInitList env il' (CInitData.Init_cons(convertInit env i, accu))
+ 
+ let convertInitializer env ty i =
+-  match Initializers.transl_init
++  match CInitData.transl_init
+                !comp_env (convertTyp env ty) (convertInit env i)
+   with
+   | Errors.OK init -> init

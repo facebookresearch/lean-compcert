@@ -1,0 +1,26 @@
+struct S { char a; int b; short c; };
+struct S s1 = {1, 2, 3};
+struct S s2 = {1};
+int arr[10] = {1, 2};
+char str[8] = "abc";
+char str2[] = "hello";
+char *p = "xyz";
+int *q = &arr[3];
+struct B { char a; int b:4; int c:5; unsigned d:3; char e; };
+struct B b1 = {1, 2, 3, 4, 5};
+struct B b2 = {1, -1, 3};
+union U { char c; int i; double d; };
+union U u1 = {7};
+long l1 = 5;
+float f1 = 1.5f;
+double d1 = 2.5;
+void *np = 0;
+signed char sc = -1;
+unsigned char uc = 200;
+_Bool bb = 3;
+int z1;
+static int z2;
+struct S sa[3] = {{1,2,3}};
+int x3 = 3 + 4 * 2;
+long lp = (long)&arr;
+int main(void) { return 0; }

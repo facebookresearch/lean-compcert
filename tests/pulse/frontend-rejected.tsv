@@ -1,0 +1,7 @@
+# Known front-end rejections in the Infer/Pulse corpus.
+# basename\tcategory\texpected message substring   (see tools/frontend-check.sh)
+infinite.c	not-standard-c	'return' with a value in a function returning void
+specialization.c	not-standard-c	'return' with a value in a function returning void
+memory_leak_more.c	gnu-extension	syntax error after '(' and before '{'
+offsetof_expr.c	gnu-extension	array element designator is not an integer constant expression
+pthread_spinlock.c	platform-header	syntax error after 'pthread_spinlock_t'

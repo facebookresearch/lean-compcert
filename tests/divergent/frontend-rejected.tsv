@@ -1,0 +1,2 @@
+# Known front-end rejections in the divergence corpus: there are none.
+# basename\tcategory\texpected message substring   (see tools/frontend-check.sh)

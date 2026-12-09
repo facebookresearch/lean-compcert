@@ -1,0 +1,13 @@
+struct C1 { signed char a:8; } c1 = {-1};
+struct C2 { short s; char c; int b:3; } c2 = {-1, -1, 1};
+struct C3 { int b:3; char c; } c3 = {1, 2};
+struct C5 { int b:4; short s; } c5 = {-1, -2};
+struct C6 { unsigned char a:4; unsigned char b:4; } c6 = {15, 15};
+struct C7 { signed char a:4; signed char b:4; } c7 = {-1, -1};
+struct C8 { int a:16; int b:16; } c8 = {-1, -1};
+struct C9 { unsigned int a:16; unsigned int b:16; } c9 = {0xffff, 0xffff};
+struct C10 { short a; char b:4; char c; } c10 = {-1, 1, -1};
+struct C11 { char c; int a[2]; } c11 = {1};
+struct C12 { int a[2]; int b[2]; } c12 = {{0}, {1}};
+union U2 { char c; struct { int x, y; } s; } u2 = { .s = {1,2} };
+union U3 { struct { char a; int b:4; } s; int i; } u3 = {{1, 2}};

@@ -1,0 +1,50 @@
+--- a/cfrontend/CPragmas.ml
++++ b/compcert-port/tools/lgpl-exporter/CPragmas.ml
+@@ -1,5 +1,19 @@
+ (* *********************************************************************)
+ (*                                                                     *)
++(*  MODIFIED FILE (compcertlean, 2026-11-04), as permitted by the GNU  *)
++(*  Lesser General Public License: this is CompCert 3.17's             *)
++(*  cfrontend/CPragmas.ml, changed for the licence-clean exporter      *)
++(*  csyntax2sexp-lgpl (compcert-port/tools/build-csyntax2sexp-lgpl.sh):*)
++(*  - `#pragma reserve_register' is rejected (it needs the register    *)
++(*    tables Machregs, Machregsnames, Conventions1, which are not      *)
++(*    LGPL).                                                           *)
++(*  The changes are listed in CPragmas.patch, next to this file.  The  *)
++(*  original copyright and licence notice follows, unchanged.          *)
++(*                                                                     *)
++(* *********************************************************************)
++
++(* *********************************************************************)
++(*                                                                     *)
+ (*              The Compcert verified compiler                         *)
+ (*                                                                     *)
+ (*          Xavier Leroy, INRIA Paris-Rocquencourt                     *)
+@@ -50,17 +64,8 @@
+ 
+ (* #pragma reserve_register *)
+ 
+-let reserved_registers = ref ([]: Machregs.mreg list)
+-
+ let process_reserve_register_pragma name =
+-  match Machregsnames.register_by_name name with
+-  | None ->
+-      C2C.error "unknown register in `reserve_register' pragma"
+-  | Some r ->
+-      if Conventions1.is_callee_save r then
+-        reserved_registers := r :: !reserved_registers
+-      else
+-        C2C.error "cannot reserve this register (not a callee-save)"
++  C2C.error "`reserve_register' pragma not supported by csyntax2sexp-lgpl"
+ 
+ (* Parsing of pragmas *)
+ 
+@@ -88,7 +93,7 @@
+       false
+ 
+ let reset () =
+-  reserved_registers := []
++  ()
+ 
+ let initialize () =
+   C2C.process_pragma_hook := process_pragma

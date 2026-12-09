@@ -1,0 +1,40 @@
+# Data of tools/proof-audit.sh (TAB-separated).
+#   axioms<TAB>NAME        `#print axioms NAME`; only propext, Classical.choice, Quot.sound allowed
+#   no-hook<TAB>REGEX      must not occur in the modules of key audit.no-hook (tools/mirror/modules.tsv)
+# Modules: keys audit.build (lake build), audit.import (imports of the generated file), audit.no-hook.
+# Signatures: tools/mirror/proof-audit-signatures.lean.in.
+no-hook	\b(AsmgenCorrect|asmgenCorrectHyp)\b
+axioms	CompCert.Asmgenproof.transf_program_correct
+axioms	CompCert.Compiler.transf_c_program_match
+axioms	CompCert.Compiler.cstrategy_semantic_preservation
+axioms	CompCert.Compiler.c_semantic_preservation
+axioms	CompCert.Compiler.transf_c_program_correct
+axioms	CompCert.Compiler.separate_transf_c_program_correct
+axioms	CompCert.Compiler.transf_c_program_matchP
+axioms	CompCert.Compiler.transf_c_program_correctP
+axioms	CompCert.Complements.transf_c_program_preservation
+axioms	CompCert.Complements.transf_c_program_is_refinement
+axioms	CompCert.Complements.transf_cstrategy_program_preservation
+axioms	CompCert.Complements.bigstep_cstrategy_preservation
+axioms	CompCert.Complements.transf_c_program_preserves_spec
+axioms	CompCert.Complements.transf_c_program_preserves_initial_trace
+axioms	CompCert.Complements.compiled_linking
+axioms	CompCert.Complements.separate_transf_c_program_preservation
+axioms	CompCert.Complements.separate_transf_c_program_is_refinement
+axioms	CompCert.Complements.separate_transf_c_program_preserves_spec
+axioms	CompCert.Complements.separate_transf_c_program_preserves_initial_trace
+axioms	CompCert.X86Certificate.compileCorrect
+axioms	CompCert.X86Certificate.compileCheckedCorrect
+axioms	CompCert.X86Certificate.compileCorrectOfLoad
+axioms	CompCert.CompositeEnv.makeProgram_compEnv_wf
+axioms	CompCert.Constpropproof.transf_program_correct
+axioms	CompCert.CSEproof.transf_program_correct
+axioms	CompCert.Unusedglobproof.transf_program_correct
+axioms	CompCert.Deadcodeproof.transf_program_correct
+axioms	CompCert.Inliningproof.transf_program_correct
+axioms	CompCert.Stackingproof.transf_program_correct
+axioms	CompCert.EventsDeterminacyWitness.hypotheses_satisfiable
+axioms	CompCert.EventsDeterminacyWitness.hypotheses_satisfiable_with_input
+axioms	CompCert.Cexec.do_step_sound
+axioms	CompCert.Cexec.do_step_complete
+axioms	CompCert.Cexec.step_expr_sound

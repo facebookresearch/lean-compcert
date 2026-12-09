@@ -1,0 +1,2 @@
+# Known front-end rejections in CompCert's own test/c corpus.
+# basename	category	reason   (see tools/frontend-check.sh for the categories)

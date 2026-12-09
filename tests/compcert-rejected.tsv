@@ -1,0 +1,6 @@
+# Known front-end rejections in CompCert's own regression suite.
+# basename	category	reason   (see tools/frontend-check.sh for the categories)
+builtins-aarch64.c	wrong-target	AArch64 builtins; we are configured x86-64
+builtins-powerpc.c	wrong-target	PowerPC builtins; we are configured x86-64
+extasm.c	wrong-target	inline asm operand naming for another target
+funct1.c	not-standard-c	calls a 0-argument function with an argument

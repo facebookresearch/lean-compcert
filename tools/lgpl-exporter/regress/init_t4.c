@@ -1,0 +1,40 @@
+struct D1 { char c; short b:8; } d1 = {-1, -1};
+struct D2 { short b:16; } d2 = {-1};
+struct D3 { unsigned short b:16; } d3 = {0xffff};
+struct D4 { char c; int b:24; } d4 = {-1, -1};
+struct E0 {} e0;
+struct E1 { int n; int a[]; } e1 = {1};
+int z0[0];
+
+
+int cond = 1 ? 2 : 3;
+int land = 2 && 3;
+int lor = 0 || 0;
+double dd = 1.0 / 3.0;
+float ff = 1;
+int fi = 2.7;
+unsigned short us = -1;
+short ss = -1;
+char c300 = 300;
+long long ll = -1;
+unsigned long ul = -1;
+int arr[4];
+long diff = &arr[3] - &arr[0];
+int *ip = (int*)8;
+char *cp = (char*)&arr + 3;
+int *ep = arr + 2;
+int *ep2 = 2 + arr;
+int *ep3 = &arr[4] - 1;
+void (*fp)(void) = 0;
+int main(void);
+int (*mp)(void) = main;
+int (*mp2)(void) = &main;
+char *pa[] = {"a", "b", "a"};
+int wl[] = L"ab";
+struct T { int a; char b[3]; struct T *self; } t = {1, "ab", &t};
+long double ld = 1.0L;
+int szs = sizeof(struct T);
+int als = _Alignof(double);
+int *ip2 = &*&arr[1];
+enum E { EA = 5 } ev = EA;
+

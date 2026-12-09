@@ -1,0 +1,51 @@
+lean-compcert
+=============
+
+This repository is a Lean 4 port of the CompCert verified compiler, version 3.17
+(x86-64 configuration): the CompCert C semantics, the reference interpreter, and
+the compilation chain to x86-64 assembly with its proof of semantic preservation.
+
+CompCert
+--------
+The files under CompCert/ (except CompCert/lean/) transcribe CompCert 3.17's Rocq
+sources file by file and keep their copyright headers. CompCert is Copyright
+Institut National de Recherche en Informatique et en Automatique (INRIA) and
+AbsInt Angewandte Informatik GmbH. This port is distributed under the terms of
+CompCert's INRIA Non-Commercial License Agreement; the files that CompCert 3.17
+lists as dual-licensed (lib/, common/, and the other files named in LICENSE) are
+also available under the GNU Lesser General Public License, version 2.1 or (at
+your option) any later version. The verbatim CompCert 3.17 licence is in LICENSE.
+Use for commercial purposes requires a licence from AbsInt.
+
+Original Lean support files
+---------------------------
+The Lean-only files written for this port (CompCert/lean/, Test/, the root Lean
+files, tools/) are Copyright (c) Meta Platforms, Inc. and affiliates, and are
+distributed under the same terms as the port (LICENSE).
+
+Facebook Infer test programs (tests/pulse/)
+-------------------------------------------
+The C programs in tests/pulse/ come from Facebook Infer's Pulse test suite
+(https://github.com/facebook/infer) and are licensed under the MIT license:
+
+  MIT License
+
+  Copyright (c) Facebook, Inc. and its affiliates.
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
