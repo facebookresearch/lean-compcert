@@ -1,0 +1,33 @@
+lean-compcert
+=============
+
+This repository is a Lean 4 port of the CompCert verified compiler, version 3.17
+(x86-64 configuration): the CompCert C semantics, the reference interpreter, and
+the compilation chain to x86-64 assembly with its proof of semantic preservation.
+
+Licence
+-------
+The whole repository is distributed under the terms of CompCert's INRIA
+Non-Commercial License Agreement, reproduced verbatim from CompCert 3.17 in
+LICENSE. It grants the right to use the software for educational, research or
+evaluation purposes only and prohibits any commercial use; commercial use
+requires a Software Usage Agreement from AbsInt Angewandte Informatik GmbH.
+
+This covers both:
+
+- the translated CompCert 3.17 sources: the files under CompCert/ (except
+  CompCert/lean/) transcribe CompCert 3.17's Rocq sources file by file, and the
+  other files derived from CompCert's sources (such as tools/Driver.ml and
+  tools/Interp.ml, adapted from CompCert's driver and interpreter). CompCert
+  is Copyright Institut National de Recherche en Informatique et en
+  Automatique (INRIA) and AbsInt Angewandte Informatik GmbH. These files keep
+  CompCert's original copyright headers verbatim, followed by a Meta Platforms
+  copyright notice for the Lean 4 port and proofs. Mirror files derived from
+  CompCert's dual-licensed lib/ and common/ modules retain their verbatim
+  upstream dual-licence headers; this repository exercises the INRIA
+  Non-Commercial License Agreement branch and distributes the whole under it.
+
+- the Lean 4 port and its supporting code: the Lean-only files written for this
+  port (CompCert/lean/, Test/, the root Lean files), the other tools (tools/),
+  the tests (tests/) and the documentation, Copyright (c) Meta Platforms,
+  Inc. and affiliates.

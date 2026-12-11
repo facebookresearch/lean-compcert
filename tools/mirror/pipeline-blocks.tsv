@@ -1,0 +1,8 @@
+# Blocks of the pipeline code that tools/x86-pipeline-matrix.sh reads (in this order).
+# Columns (TAB-separated): module key (tools/mirror/modules.tsv), start regex, stop regex (awk EREs, inclusive).
+# Rows `nested<TAB>NAME`: a pass called inside the arguments of another stage (always extracted, even if
+# missing from x86-pipeline-oracles.tsv, so that removing it from the matrix fails).
+pipeline.front	^def transf_c_program[[:space:]]	^end COMPOSE
+pipeline.front	^def transf_clight_program[[:space:]]	^def transf_c_program[[:space:]]
+pipeline.front	^def transf_cminor_program[[:space:]]	^def transf_clight_program[[:space:]]
+pipeline.rtl	^def transf_rtl_program[[:space:]]	^def transf_cminor_program[[:space:]]

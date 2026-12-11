@@ -1,0 +1,106 @@
+-- Copyright (c) Meta Platforms, Inc. and affiliates.
+--
+-- Licensed under the INRIA Non-Commercial License Agreement (see LICENSE).
+
+-- Exact signatures elaborated by tools/proof-audit.sh after the imports of the modules of key
+-- `audit.import` (tools/mirror/modules.tsv) and before the `#print axioms` of tools/mirror/proof-audit.tsv.
+-- Not a module of the port (no .lean extension): a fragment pasted into the generated audit file.
+-- A track that renames a declaration used here updates this file (or leaves a deprecation alias).
+
+namespace CompCert.ProofAudit
+
+-- These type-check only when the assembly boundary and the composed pipeline
+-- require no user-supplied correctness proposition (Rocq's `Asmgenproof.transf_program_correct`,
+-- a `Prop`, from `Asmgen.transf_program`).
+example (S : ExtSpec) (hS : S.Properties)
+    {p : Mach.program} {tp : Asm.program}
+    (htrans : Asmgen.transf_program p = .OK tp) :
+    Smallstep.forward_simulation
+      (Mach.semantics S Asmgenproof0.return_address_offset p)
+      (Asm.semantics S tp) :=
+  Asmgenproof.transf_program_correct (Asmgenproof.transf_program_match p tp htrans) hS
+
+-- Rocq's whole-compiler theorems (driver/Compiler.v), over any extraction parameters.
+example (O : Compiler.Oracles) (S : ExtSpec) (hS : S.Properties)
+    (externalSingleEvents : S.SingleEvents)
+    (externalReceptiveDeterminate : S.ReceptiveDeterminate)
+    (p : Csyntax.program) (tp : Asm.program)
+    (M : Compiler.match_prog O p tp) :
+    Smallstep.forward_simulation (Cstrategy.semantics S p) (Asm.semantics S tp)
+    ∧ Smallstep.backward_simulation (Smallstep.atomic (Cstrategy.semantics S p))
+      (Asm.semantics S tp) :=
+  Compiler.cstrategy_semantic_preservation O S hS externalSingleEvents
+    externalReceptiveDeterminate p tp M
+
+example (O : Compiler.Oracles) (S : ExtSpec) (hS : S.Properties)
+    (externalSingleEvents : S.SingleEvents)
+    (externalReceptiveDeterminate : S.ReceptiveDeterminate)
+    (hfirst : 0 < O.first_unused_ident ())
+    (p : Csyntax.program) (tp : Asm.program)
+    (htrans : Compiler.transf_c_program O p = .OK tp) :
+    Smallstep.backward_simulation (Csem.semantics S p) (Asm.semantics S tp) :=
+  Compiler.transf_c_program_correct O S hS externalSingleEvents
+    externalReceptiveDeterminate hfirst p tp htrans
+
+-- Rocq's separate-compilation theorem (driver/Compiler.v).
+example (O : Compiler.Oracles) (S : ExtSpec) (hS : S.Properties)
+    (externalSingleEvents : S.SingleEvents)
+    (externalReceptiveDeterminate : S.ReceptiveDeterminate)
+    (hfirst : 0 < O.first_unused_ident ())
+    (c_units : Coqlib.nlist Csyntax.program) (asm_units : Coqlib.nlist Asm.program)
+    (c_program : Csyntax.program)
+    (hsep : Coqlib.nlist_forall2 (fun cu tcu => Compiler.transf_c_program O cu = .OK tcu)
+      c_units asm_units)
+    (hlink : Linking.link_list c_units = some c_program) :
+    ∃ asm_program, Linking.link_list asm_units = some asm_program
+      ∧ Smallstep.backward_simulation (Csem.semantics S c_program)
+          (Asm.semantics S asm_program) :=
+  Compiler.separate_transf_c_program_correct O S hS externalSingleEvents
+    externalReceptiveDeterminate hfirst c_units asm_units c_program hsep hlink
+
+-- The Lean-only corollary for oracles whose allocator also receives the program (DR3).
+example (O : Compiler.OraclesP) (S : ExtSpec) (hS : S.Properties)
+    (externalSingleEvents : S.SingleEvents)
+    (externalReceptiveDeterminate : S.ReceptiveDeterminate)
+    (hfirst : 0 < O.first_unused_ident ())
+    (p : Csyntax.program) (tp : Asm.program)
+    (htrans : Compiler.transf_c_programP O p = .OK tp) :
+    Smallstep.backward_simulation (Csem.semantics S p) (Asm.semantics S tp) :=
+  Compiler.transf_c_program_correctP O S hS externalSingleEvents
+    externalReceptiveDeterminate hfirst p tp htrans
+
+noncomputable example (S : ExtSpec) (hS : S.Properties)
+    (externalSingleEvents : S.SingleEvents)
+    (externalReceptiveDeterminate : S.ReceptiveDeterminate)
+    (source : Load.LoadedProgram)
+    (certificate : X86Certificate.ExactCertificate)
+    (tp : Asm.program)
+    (hfirst : 0 < source.firstUnusedIdent)
+    (htrans : X86Certificate.compile source certificate = .OK tp) :
+    Smallstep.backward_simulation
+      (Csem.semantics S source.prog) (Asm.semantics S tp) :=
+  X86Certificate.compileCorrect S hS externalSingleEvents
+    externalReceptiveDeterminate source certificate tp hfirst htrans
+
+-- The hypotheses on the external-call specification are jointly satisfiable.
+example : ∃ S : ExtSpec, S.Properties ∧ S.SingleEvents ∧ S.ReceptiveDeterminate :=
+  EventsDeterminacyWitness.hypotheses_satisfiable
+
+-- `x86c`'s entry point: the run-time check discharges `hfirst`.
+example (S : ExtSpec) (hS : S.Properties)
+    (externalSingleEvents : S.SingleEvents)
+    (externalReceptiveDeterminate : S.ReceptiveDeterminate)
+    (source : Load.LoadedProgram)
+    (certificate : X86Certificate.ExactCertificate)
+    (tp : Asm.program)
+    (htrans : X86Certificate.compileChecked source certificate = .OK tp) :
+    Smallstep.backward_simulation
+      (Csem.semantics S source.prog) (Asm.semantics S tp) :=
+  X86Certificate.compileCheckedCorrect S hS externalSingleEvents
+    externalReceptiveDeterminate source certificate tp htrans
+
+-- The composite-environment hypothesis of the pipeline theorems holds for every environment
+-- (decision M5: the proof fields of `Ctypes.composite` are restored).
+example (env : Ctypes.composite_env) : CompositeEnv.Wf env := CompositeEnv.Wf.of_env env
+
+end CompCert.ProofAudit

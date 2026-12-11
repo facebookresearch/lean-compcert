@@ -1,0 +1,3 @@
+# file	stage	expected diagnostic substring
+# CompCert accepts this file through Clight, but Cshmgen rejects the implicit
+# declaration of `free` because it yields an incompatible external signature.

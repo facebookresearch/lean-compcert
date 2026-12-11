@@ -1,0 +1,181 @@
+-- Copyright (c) Meta Platforms, Inc. and affiliates.
+--
+-- Licensed under the INRIA Non-Commercial License Agreement (see LICENSE).
+
+import CompCert.lib.Coqlib
+import CompCert.x86_64.Archi
+import CompCert.lib.Integers
+import CompCert.lib.Floats
+import CompCert.lib.Maps
+import CompCert.lib.Lattice
+import CompCert.lib.Iteration
+import CompCert.lib.Ordered
+import CompCert.lib.IntvSets
+import CompCert.lib.Postorder
+import CompCert.lean.support.MapsPositive
+import CompCert.common.Errors
+import CompCert.common.AST
+import CompCert.common.Linking
+import CompCert.common.Unityping
+import CompCert.common.Values
+import CompCert.common.Memdata
+import CompCert.common.Memtype
+import CompCert.common.Memory
+import CompCert.lean.support.ExtSpecHypotheses
+import CompCert.lean.support.ExtSpecTraceProps
+import CompCert.lean.support.ExtSpecProps
+import CompCert.common.Events
+import CompCert.common.Behaviors
+import CompCert.common.Determinism
+import CompCert.common.Globalenvs
+import CompCert.common.Separation
+import CompCert.lean.support.EventsDeterminacyWitness
+import CompCert.lean.support.EventsPropertiesBridge
+import CompCert.cfrontend.Ctypes
+import CompCert.cfrontend.Cop
+import CompCert.cfrontend.Csyntax
+import CompCert.cfrontend.Csem
+import CompCert.cfrontend.Clight
+import CompCert.cfrontend.Ctyping
+import CompCert.cfrontend.Cstrategy
+import CompCert.cfrontend.SimplExpr
+import CompCert.cfrontend.SimplLocals
+import CompCert.common.Builtins0
+import CompCert.common.Builtins
+import CompCert.cfrontend.Cexec
+-- Proof-facing front-end entry points.  These leaf imports keep every
+-- relational semantics and compiler-correctness module reachable from the
+-- library root without exposing dozens of implementation imports here.
+import CompCert.common.Smallstep
+import CompCert.cfrontend.SimplLocalsproof
+-- Cminor front-end stages and the target-side semantic properties used to
+-- compose forward simulations into the final backward simulation.
+import CompCert.backend.Cminor
+import CompCert.backend.CminorSel
+import CompCert.backend.Cminortyping
+import CompCert.backend.RTLtyping
+import CompCert.backend.Selection
+import CompCert.backend.RTLgen
+import CompCert.backend.RTLgenspec
+import CompCert.backend.RTLgenproof
+import CompCert.backend.Unusedglob
+import CompCert.backend.Locations
+import CompCert.backend.Conventions
+import CompCert.backend.Kildall
+import CompCert.backend.NeedDomain
+import CompCert.backend.Deadcode
+import CompCert.backend.Deadcodeproof
+import CompCert.driver.Compopts
+import CompCert.driver.Compiler
+import CompCert.driver.Complements
+import CompCert.backend.Liveness
+import CompCert.backend.CSEdomain
+import CompCert.backend.CSEdomain
+import CompCert.backend.LTL
+import CompCert.backend.Linear
+import CompCert.backend.Linearize
+import CompCert.backend.Linearizeproof
+import CompCert.backend.Lineartyping
+import CompCert.backend.Mach
+import CompCert.backend.Stacking
+import CompCert.backend.Stackingproof
+import CompCert.backend.CleanupLabels
+import CompCert.backend.CleanupLabelsproof
+import CompCert.backend.Debugvar
+import CompCert.backend.Debugvarproof
+import CompCert.backend.Allocation
+import CompCert.backend.Allocproof
+import CompCert.backend.Tailcall
+import CompCert.backend.Tailcallproof
+import CompCert.backend.Inlining
+import CompCert.backend.Inliningspec
+import CompCert.backend.Bounds
+import CompCert.backend.Inliningproof
+import CompCert.lib.UnionFind
+import CompCert.backend.Tunneling
+import CompCert.backend.Tunnelingproof
+import CompCert.backend.Renumber
+import CompCert.backend.Renumberproof
+import CompCert.backend.ValueDomain
+import CompCert.backend.Constprop
+import CompCert.backend.ValueAnalysis
+import CompCert.lean.support.ValueAnalysisProps
+import CompCert.backend.Constpropproof
+import CompCert.backend.CSE
+import CompCert.lean.support.CSEPositive
+import CompCert.backend.CSEproof
+import CompCert.backend.Unusedglobproof
+-- Proof modules that refine Selection and RTL.  Import them explicitly so
+-- `lake build` checks every proof rather than relying on stale leaf oleans.
+import CompCert.backend.SelectDivproof
+import CompCert.backend.Selectionproof
+import CompCert.backend.SplitLongproof
+import CompCert.lean.support.IntegersPort
+import CompCert.x86.SelectLongproof
+-- Native x86-64/System V target used by the active certified pipeline.
+import CompCert.x86.Conventions1
+import CompCert.x86.Builtins1
+import CompCert.x86.Op
+import CompCert.x86.ValueAOp
+import CompCert.x86.ConstpropOp
+import CompCert.x86.ConstpropOpproof
+import CompCert.x86.CombineOpproof
+import CompCert.x86.Asmgenproof
+import CompCert.x86.Stacklayout
+import CompCert.x86.Machregs
+import CompCert.x86.SelectOp
+import CompCert.x86.SelectOpproof
+import CompCert.x86.SelectLong
+import CompCert.lean.exec.X86_64OpLoad
+import CompCert.lean.exec.X86_64OpDump
+import CompCert.cfrontend.Csharpminor
+import CompCert.cfrontend.Cshmgen
+import CompCert.cfrontend.Cminorgen
+import CompCert.cfrontend.Cminorgenproof
+import CompCert.cfrontend.Cshmgenproof
+import CompCert.lean.exec.CFormat
+import CompCert.lean.exec.Pretty
+import CompCert.lean.exec.StateEq
+import CompCert.lean.exec.PrintCsyntax
+import CompCert.lean.exec.Interp
+import CompCert.lean.exec.Sexp
+import CompCert.lean.exec.Load
+-- Dump is only used by tools/roundtrip.lean, but it must be part of the library
+-- root: otherwise `lake build` leaves its .olean compiled against an older
+-- version of the modules it imports, and the round trip silently tests that.
+import CompCert.lean.exec.Dump
+-- Canonical readers/writers used by the differential lowering check through RTL.
+import CompCert.lean.exec.CsharpminorDump
+import CompCert.lean.exec.CminorDump
+import CompCert.lean.exec.CminorSelDump
+import CompCert.lean.exec.RTLDump
+import CompCert.lean.exec.LTLLoad
+import CompCert.lean.exec.LTLDump
+import CompCert.lean.exec.LinearLoad
+import CompCert.lean.exec.LinearDump
+import CompCert.lean.exec.MachLoad
+import CompCert.lean.exec.MachDump
+import CompCert.lean.exec.AsmDump
+import CompCert.lean.exec.X86AsmPrint
+import CompCert.lean.exec.X86AsmPrintExtended
+import CompCert.lean.exec.X86AsmPrintELF
+import CompCert.lean.exec.CompositeEnvWf
+import CompCert.lean.exec.X86Certificate
+import CompCert.lean.exec.ClightLoad
+import CompCert.lean.exec.ClightDump
+-- Stubs of the Rocq files with no Lean content (CONVENTIONS §1, EXCEPTIONS.md rows `stub`)
+import CompCert.lib.Axioms
+import CompCert.lib.BoolEqual
+import CompCert.lib.Decidableplus
+import CompCert.lib.FSetAVLplus
+import CompCert.lean.support.FSetAVL
+import CompCert.lib.Heaps
+import CompCert.lib.Intv
+import CompCert.lib.Wfsimpl
+import CompCert.lib.Parmov
+import CompCert.common.Subtyping
+import CompCert.cfrontend.Initializers
+import CompCert.cfrontend.Initializersproof
+import CompCert.cfrontend.ClightBigstep
+import CompCert.x86.extractionMachdep
+import CompCert.lean.support.SenvEq

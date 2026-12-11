@@ -1,0 +1,3 @@
+# Known front-end rejections in the interpreter corpus: there are none, and
+# there must be none -- every file here is meant to run.
+# basename\tcategory\texpected message substring   (see tools/frontend-check.sh)

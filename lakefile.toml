@@ -1,0 +1,82 @@
+name = "compcertlean"
+version = "0.1.0"
+defaultTargets = ["CompCert", "interp", "x86c"]
+
+# No external dependencies on purpose: this is a definitions-only port of
+# CompCert's executable semantics, so we stay on Lean core (BitVec, Float, Std).
+
+[[lean_lib]]
+name = "CompCert"
+
+[[lean_lib]]
+name = "Test"
+
+[[lean_exe]]
+name = "interp"
+root = "Main"
+
+[[lean_exe]]
+name = "x86c"
+root = "X86C"
+
+# Native objects of modules that `x86c` links (their initialisers) but whose code it never runs: the
+# proof modules of its import closure (`*proof`, `*spec`, the lean/support proof modules) and
+# `x86/Asm` (the semantics; `x86c` only builds and prints its syntax), compiled at -O0. Lake uses the
+# settings of the last library whose globs match a module, and clang takes the last `-O` (the build
+# type's -O3 comes first); the oleans do not depend on it (journal wd-tools M2, applied by
+# port-wd-sweep with the post-sweep module list: tools/replay/closure.py --graph, REPLAY_ROOTS=X86C).
+[[lean_lib]]
+name = "CompCertNoOpt"
+roots = []
+globs = [
+  "CompCert.backend.Allocproof",
+  "CompCert.backend.Asmgenproof0",
+  "CompCert.backend.CSEproof",
+  "CompCert.backend.CleanupLabelsproof",
+  "CompCert.backend.Constpropproof",
+  "CompCert.backend.Deadcodeproof",
+  "CompCert.backend.Debugvarproof",
+  "CompCert.backend.Inliningproof",
+  "CompCert.backend.Inliningspec",
+  "CompCert.backend.Linearizeproof",
+  "CompCert.backend.RTLgenproof",
+  "CompCert.backend.RTLgenspec",
+  "CompCert.backend.Renumberproof",
+  "CompCert.backend.SelectDivproof",
+  "CompCert.backend.Selectionproof",
+  "CompCert.backend.SplitLongproof",
+  "CompCert.backend.Stackingproof",
+  "CompCert.backend.Tailcallproof",
+  "CompCert.backend.Tunnelingproof",
+  "CompCert.backend.Unusedglobproof",
+  "CompCert.cfrontend.Cminorgenproof",
+  "CompCert.cfrontend.Cshmgenproof",
+  "CompCert.cfrontend.SimplExprproof",
+  "CompCert.cfrontend.SimplExprspec",
+  "CompCert.cfrontend.SimplLocalsproof",
+  "CompCert.lean.support.AsmgenTranslOp",
+  "CompCert.lean.support.CSEPositive",
+  "CompCert.lean.support.CSEProgramPositiveProof",
+  "CompCert.lean.support.Coinduction",
+  "CompCert.lean.support.DeadcodePositive",
+  "CompCert.lean.support.ExtSpecHypotheses",
+  "CompCert.lean.support.ExtSpecProps",
+  "CompCert.lean.support.ExtSpecTraceProps",
+  "CompCert.lean.support.InliningPositiveEnvProof",
+  "CompCert.lean.support.MapsPositive",
+  "CompCert.lean.support.RTLProgramPositiveProof",
+  "CompCert.lean.support.RTLgenBuiltinPositiveProof",
+  "CompCert.lean.support.RTLgenPositiveProof",
+  "CompCert.lean.support.RTLgenStmtPositiveProof",
+  "CompCert.lean.support.RTLtypingPositiveProof",
+  "CompCert.lean.support.SenvEq",
+  "CompCert.lean.support.ValueAnalysisProps",
+  "CompCert.x86.Asm",
+  "CompCert.x86.Asmgenproof",
+  "CompCert.x86.Asmgenproof1",
+  "CompCert.x86.CombineOpproof",
+  "CompCert.x86.ConstpropOpproof",
+  "CompCert.x86.SelectLongproof",
+  "CompCert.x86.SelectOpproof",
+]
+moreLeancArgs = ["-O0"]

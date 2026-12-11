@@ -1,0 +1,13 @@
+/.lake/
+tools/csyntax2sexp
+tools/cpass2sexp
+tools/csyntax2sexp-x86
+tools/cpass2sexp-x86
+tools/asm2s-x86
+tools/ccomp-canon
+tools/ccomp-canon-x86
+tools/exactinverse-oracle
+tools/floatcompare-oracle
+tools/floatops-oracle
+tools/rotation-oracle-x86
+/v3.17.tar.gz
