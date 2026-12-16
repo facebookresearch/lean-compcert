@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Installs elan and the toolchain pinned in lean-toolchain (leanprover/lean4:v4.33.1),
+      # Installs elan and the toolchain pinned in lean-toolchain (leanprover/lean4:v4.36.0),
       # restores/saves the .lake cache, then runs `lake build` (default targets: CompCert, interp, x86c).
       - uses: leanprover/lean-action@v1
         with:
