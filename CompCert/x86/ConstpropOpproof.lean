@@ -2210,8 +2210,7 @@ private theorem makeMulfimmCorrect {ge : RTL.genv}
       by simp [eval_operation, RTL.regs], ?_⟩
     rw [hr₂]
     cases regs.get r₁ <;>
-      simp [Float.of_int, Float.two,
-        Float.eqDec] <;> constructor
+      simp [Float.of_int, Float.two, Float.eqDec, Val.mulf, Val.addf, Float.mul] <;> constructor
   · rw [if_neg hn]
     exact ⟨Val.mulf (regs.get r₁) (regs.get r₂),
       by simp [eval_operation, RTL.regs], .lessdef_refl _⟩
@@ -2289,8 +2288,7 @@ private theorem makeMulfsimmCorrect {ge : RTL.genv}
       by simp [eval_operation, RTL.regs], ?_⟩
     rw [hr₂]
     cases regs.get r₁ <;>
-      simp [Float32.of_int, Float32.two,
-        Float32.eqDec] <;> constructor
+      simp [Float32.of_int, Float32.two, Float32.eqDec, Val.mulfs, Val.addfs, Float32.mul] <;> constructor
   · rw [if_neg hn]
     exact ⟨Val.mulfs (regs.get r₁) (regs.get r₂),
       by simp [eval_operation, RTL.regs], .lessdef_refl _⟩

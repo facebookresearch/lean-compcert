@@ -53,42 +53,42 @@ private def run (ty : type) (i : initializer) : String :=
   | .OK l => toString (l.map showData)
   | .Error _ => "error"
 
-private def assert (name : String) (got expected : String) : IO Unit :=
+private def check (name : String) (got expected : String) : IO Unit :=
   unless got == expected do
     throw <| IO.userError s!"Initializers test failed: {name}: got {got}, expected {expected}"
 
 /-- Executable unit test of `transl_init`. -/
 def runTests : IO Unit := do
   -- `int a[4] = {1, 2};`: the missing elements are zero padding
-  assert "int array" (run (Tarray tint 4 noattr) (Init_array (Init_cons (single 1)
+  check "int array" (run (Tarray tint 4 noattr) (Init_array (Init_cons (single 1)
     (Init_cons (single 2) Init_nil)))) "[int32 1, int32 2, space 8]"
   -- `int *p = &x;` (x is identifier 9)
-  assert "address" (run (Tpointer tint noattr)
+  check "address" (run (Tpointer tint noattr)
     (Init_single (Eaddrof (Evar 9 tint) (Tpointer tint noattr)))) "[addrof 9 0]"
   -- `int *q = &y[2];` (y is `int y[4]`, identifier 10): offset 8
-  assert "address with offset" (run (Tpointer tint noattr)
+  check "address with offset" (run (Tpointer tint noattr)
     (Init_single (Eaddrof (Ederef (Ebinop .Oadd (Evar 10 (Tarray tint 4 noattr)) (cint 2)
       (Tpointer tint noattr)) tint) (Tpointer tint noattr)))) "[addrof 10 8]"
   -- `char c[3] = {300};`: the conversion to `char` wraps around
-  assert "char array" (run (Tarray tchar 3 noattr) (Init_array (Init_cons (single 300) Init_nil)))
+  check "char array" (run (Tarray tchar 3 noattr) (Init_array (Init_cons (single 300) Init_nil)))
     "[int8 44, space 2]"
   -- `int x = 2 + 3 * 4;`
-  assert "constant expression" (run tint (Init_single (Ebinop .Oadd (cint 2)
+  check "constant expression" (run tint (Init_single (Ebinop .Oadd (cint 2)
     (Ebinop .Omul (cint 3) (cint 4) tint) tint))) "[int32 14]"
   -- `long n = sizeof(struct s);`
-  assert "sizeof" (run (Tlong .Signed noattr) (Init_single (Esizeof (Tstruct 1 noattr)
+  check "sizeof" (run (Tlong .Signed noattr) (Init_single (Esizeof (Tstruct 1 noattr)
     (Tlong .Unsigned noattr)))) "[int64 8]"
   -- `struct s v = {5, 7, 9};`: the two bitfields share one 32-bit carrier, 5 + 7 * 8 = 61
-  assert "bitfields" (run (Tstruct 1 noattr) (Init_struct (Init_cons (single 5)
+  check "bitfields" (run (Tstruct 1 noattr) (Init_struct (Init_cons (single 5)
     (Init_cons (single 7) (Init_cons (single 9) Init_nil))))) "[int32 61, int32 9]"
   -- `struct s w = {5};`: the rest of the struct is zero padding
-  assert "partial struct" (run (Tstruct 1 noattr) (Init_struct (Init_cons (single 5) Init_nil)))
+  check "partial struct" (run (Tstruct 1 noattr) (Init_struct (Init_cons (single 5) Init_nil)))
     "[int32 5, space 4]"
   -- `union u z = {.c = {1, 2}};`
-  assert "union" (run (Tunion 5 noattr) (Init_union 7 (Init_array (Init_cons (single 1)
+  check "union" (run (Tunion 5 noattr) (Init_union 7 (Init_array (Init_cons (single 1)
     (Init_cons (single 2) Init_nil))))) "[int8 1, int8 2, space 2]"
   -- `int t[1] = {1, 2};`: too many elements
-  assert "too long" (run (Tarray tint 1 noattr) (Init_array (Init_cons (single 1)
+  check "too long" (run (Tarray tint 1 noattr) (Init_array (Init_cons (single 1)
     (Init_cons (single 2) Init_nil)))) "error"
 
 #eval runTests

@@ -964,20 +964,21 @@ private theorem signed_eq_unsigned {w : Nat} (x : Wrd w) (h : 2 * x.toNat < 2 ^ 
   unfold Wrd.signed Wrd.unsigned
   exact BitVec.toInt_eq_toNat_of_lt h
 
+private theorem ltu_lt {w : Nat} {x y : Wrd w} (h : Wrd.ltu x y = true) :
+    Wrd.unsigned x < Wrd.unsigned y :=
+  of_decide_eq_true h
+
 theorem of_intu_of_int_1 (x : int) :
     Int.ltu x ox8000_0000 = true →
     of_intu x = of_int x := by
   intro h
   have hu : Wrd.unsigned ox8000_0000 = 2147483648 := by decide +kernel
-  unfold Int.ltu Wrd.ltu at h
-  rw [hu] at h
-  have h' : x.toNat < 2147483648 := by
-    have := of_decide_eq_true h; unfold Wrd.unsigned at this; omega
-  by_cases hx : x = 2
-  · subst hx; decide +kernel
-  · have hs := signed_eq_unsigned x (by omega)
-    have hb : (x == 2) = false := by simpa using hx
-    simp only [of_intu, of_int, hb, hs, Bool.false_eq_true, ite_false]
+  have h1 : Wrd.unsigned x < Wrd.unsigned ox8000_0000 := ltu_lt h
+  rw [hu] at h1
+  have h' : x.toNat < 2147483648 := Int.ofNat_lt.mp h1
+  rw [of_int_eq]
+  unfold of_intu
+  exact congrArg (fun z => ofNative (_root_.Float.ofInt z)) (signed_eq_unsigned x (by omega)).symm
 
 /- Rocq: Theorem of_intu_of_int_2 / of_intu_of_int_3 / to_intu_to_int_1 / to_intu_to_int_2.
 Not ported: they relate Flocq's real-number semantics of `add`/`sub`/`cmp` with the integer
@@ -1034,11 +1035,11 @@ theorem of_longu_of_long_1 (x : int64) :
   intro h
   have hu : Wrd.unsigned (Int64.repr Int64.half_modulus) = 9223372036854775808 := by
     decide +kernel
-  unfold Int64.ltu Wrd.ltu at h
-  rw [hu] at h
-  have h' : x.toNat < 9223372036854775808 := by
-    have := of_decide_eq_true h; unfold Wrd.unsigned at this; omega
-  simp only [of_longu, of_long, signed_eq_unsigned x (by omega)]
+  have h1 : Wrd.unsigned x < Wrd.unsigned (Int64.repr Int64.half_modulus) := ltu_lt h
+  rw [hu] at h1
+  have h' : x.toNat < 9223372036854775808 := Int.ofNat_lt.mp h1
+  unfold of_longu of_long
+  exact congrArg (fun z => ofNative (_root_.Float.ofInt z)) (signed_eq_unsigned x (by omega)).symm
 
 /- Rocq: Theorem of_longu_of_long_2.
 Not ported (Flocq: `BofZ_round_odd`, `Bmult` on reals); see EXCEPTIONS.md. -/

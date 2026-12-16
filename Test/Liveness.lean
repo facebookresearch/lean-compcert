@@ -22,20 +22,20 @@ private def fn : RTL.function := {
   fn_entrypoint := 1
 }
 
-private def assert (name : String) (condition : Bool) : IO Unit :=
+private def check (name : String) (condition : Bool) : IO Unit :=
   unless condition do throw <| IO.userError s!"Liveness test failed: {name}"
 
 def runTests : IO Unit := do
   match Liveness.analyze fn with
   | none => throw <| IO.userError "Liveness solver exhausted its iteration bound"
   | some live =>
-      assert "result r2 live after move" (Registers.Regset.mem 2 (live.get 1))
-      assert "source r1 not live after move" (!(Registers.Regset.mem 1 (live.get 1)))
-      assert "nothing live after return" (!(Registers.Regset.mem 2 (live.get 2)))
+      check "result r2 live after move" (Registers.Regset.mem 2 (live.get 1))
+      check "source r1 not live after move" (!(Registers.Regset.mem 1 (live.get 1)))
+      check "nothing live after return" (!(Registers.Regset.mem 2 (live.get 2)))
       let last := Liveness.last_uses fn
-      assert "move source is a last use"
+      check "move source is a last use"
         (match last.get 1 with | some [1] => true | _ => false)
-      assert "return operand is a last use"
+      check "return operand is a last use"
         (match last.get 2 with | some [2] => true | _ => false)
 
 #eval runTests

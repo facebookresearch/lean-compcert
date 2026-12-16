@@ -27,23 +27,23 @@ private def backward : Option (Maps.PMap Bool) :=
   Backward_Dataflow_Solver.fixpoint L NodeSetBackward.instNODE_SET graph id
     (fun pc after => after || pc == 3)
 
-private def assert (name : String) (condition : Bool) : IO Unit :=
+private def check (name : String) (condition : Bool) : IO Unit :=
   unless condition do throw <| IO.userError s!"Kildall test failed: {name}"
 
 def runTests : IO Unit := do
   match result with
   | none => throw <| IO.userError "Kildall forward solver failed"
   | some values =>
-      assert "entry" (values.get 1)
-      assert "first edge" (values.get 2)
-      assert "second edge" (values.get 3)
-      assert "unreachable node" (!(values.get 5))
+      check "entry" (values.get 1)
+      check "first edge" (values.get 2)
+      check "second edge" (values.get 3)
+      check "unreachable node" (!(values.get 5))
   match backward with
   | none => throw <| IO.userError "Kildall backward solver failed"
   | some values =>
-      assert "backward 1" (values.get 1)
-      assert "backward 2" (values.get 2)
-      assert "backward 5" (values.get 5)
+      check "backward 1" (values.get 1)
+      check "backward 2" (values.get 2)
+      check "backward 5" (values.get 5)
 
 #eval runTests
 

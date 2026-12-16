@@ -42,21 +42,21 @@ private def isInopTo (expected : node) : Option instruction → Bool
   | some (.Inop actual) => actual == expected
   | _ => false
 
-private def assert (name : String) (condition : Bool) : IO Unit :=
+private def check (name : String) (condition : Bool) : IO Unit :=
   unless condition do throw <| IO.userError s!"Renumber test failed: {name}"
 
 /-- Executable unit test: diamond DFS order, successor sorting, successor
 rewriting, and unreachable-node elimination. -/
 def runTests : IO Unit := do
-  assert "diamond: node 4 first" (diamondNumbers.get 4 == some 1)
-  assert "diamond: node 2 second" (diamondNumbers.get 2 == some 2)
-  assert "diamond: node 3 third" (diamondNumbers.get 3 == some 3)
-  assert "diamond: root last" (diamondNumbers.get 1 == some 4)
-  assert "diamond: unreachable omitted" (diamondNumbers.get 5 == none)
-  assert "renumbered entry" (renumbered.fn_entrypoint == 2)
-  assert "renumbered return" (isReturn (renumbered.fn_code.get 1))
-  assert "renumbered edge" (isInopTo 1 (renumbered.fn_code.get 2))
-  assert "dead CFG node removed" (renumbered.fn_code.get 99 |>.isNone)
+  check "diamond: node 4 first" (diamondNumbers.get 4 == some 1)
+  check "diamond: node 2 second" (diamondNumbers.get 2 == some 2)
+  check "diamond: node 3 third" (diamondNumbers.get 3 == some 3)
+  check "diamond: root last" (diamondNumbers.get 1 == some 4)
+  check "diamond: unreachable omitted" (diamondNumbers.get 5 == none)
+  check "renumbered entry" (renumbered.fn_entrypoint == 2)
+  check "renumbered return" (isReturn (renumbered.fn_code.get 1))
+  check "renumbered edge" (isInopTo 1 (renumbered.fn_code.get 2))
+  check "dead CFG node removed" (renumbered.fn_code.get 99 |>.isNone)
 
 #eval runTests
 
